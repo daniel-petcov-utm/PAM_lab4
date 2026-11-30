@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:lab_3/core/error/exceptions.dart';
-import 'package:lab_3/core/network/api_client.dart';
+import 'package:lab_4/core/error/exceptions.dart';
+import 'package:lab_4/core/network/api_client.dart';
 
 ApiClient clientReturning(
   Future<http.Response> Function(http.Request request) handler, {

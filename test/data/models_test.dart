@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lab_3/data/models/home_feed_model.dart';
-import 'package:lab_3/data/models/product_details_model.dart';
+import 'package:lab_4/data/models/home_feed_model.dart';
+import 'package:lab_4/data/models/product_details_model.dart';
 
 import '../helpers.dart';
 

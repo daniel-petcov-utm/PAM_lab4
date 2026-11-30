@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lab_3/core/utils/price_formatter.dart';
-import 'package:lab_3/presentation/widgets/common/error_view.dart';
-import 'package:lab_3/presentation/widgets/common/loading_view.dart';
-import 'package:lab_3/presentation/widgets/common/price_text.dart';
-import 'package:lab_3/presentation/widgets/product/add_to_cart_button.dart';
+import 'package:lab_4/core/utils/price_formatter.dart';
+import 'package:lab_4/presentation/widgets/common/error_view.dart';
+import 'package:lab_4/presentation/widgets/common/loading_view.dart';
+import 'package:lab_4/presentation/widgets/common/price_text.dart';
+import 'package:lab_4/presentation/widgets/product/add_to_cart_button.dart';
 
 Widget wrap(Widget child) => MaterialApp(home: Scaffold(body: child));
 

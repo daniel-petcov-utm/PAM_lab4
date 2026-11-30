@@ -1,16 +1,16 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lab_3/core/error/failures.dart';
-import 'package:lab_3/core/result.dart';
-import 'package:lab_3/data/models/home_feed_model.dart';
-import 'package:lab_3/data/models/product_details_model.dart';
-import 'package:lab_3/domain/entities/home_feed.dart';
-import 'package:lab_3/domain/entities/product_details.dart';
-import 'package:lab_3/domain/repositories/feed_repository.dart';
-import 'package:lab_3/domain/usecases/get_home_feed.dart';
-import 'package:lab_3/domain/usecases/get_product_details.dart';
-import 'package:lab_3/presentation/cubits/favorites_cubit.dart';
-import 'package:lab_3/presentation/cubits/home_cubit.dart';
-import 'package:lab_3/presentation/cubits/product_cubit.dart';
+import 'package:lab_4/core/error/failures.dart';
+import 'package:lab_4/core/result.dart';
+import 'package:lab_4/data/models/home_feed_model.dart';
+import 'package:lab_4/data/models/product_details_model.dart';
+import 'package:lab_4/domain/entities/home_feed.dart';
+import 'package:lab_4/domain/entities/product_details.dart';
+import 'package:lab_4/domain/repositories/feed_repository.dart';
+import 'package:lab_4/domain/usecases/get_home_feed.dart';
+import 'package:lab_4/domain/usecases/get_product_details.dart';
+import 'package:lab_4/presentation/cubits/favorites_cubit.dart';
+import 'package:lab_4/presentation/cubits/home_cubit.dart';
+import 'package:lab_4/presentation/cubits/product_cubit.dart';
 
 import '../helpers.dart';
 

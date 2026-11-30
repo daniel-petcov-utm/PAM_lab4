@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:lab_3/core/constants/api_constants.dart';
-import 'package:lab_3/core/error/exceptions.dart';
-import 'package:lab_3/core/network/api_client.dart';
-import 'package:lab_3/data/datasources/feed_remote_data_source.dart';
+import 'package:lab_4/core/constants/api_constants.dart';
+import 'package:lab_4/core/error/exceptions.dart';
+import 'package:lab_4/core/network/api_client.dart';
+import 'package:lab_4/data/datasources/feed_remote_data_source.dart';
 
 import '../helpers.dart';
 
