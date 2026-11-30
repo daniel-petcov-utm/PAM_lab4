@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../models/product_details.dart';
+import '../../../domain/entities/product_details.dart';
 import 'rating_breakdown.dart';
 import 'review_card.dart';
 

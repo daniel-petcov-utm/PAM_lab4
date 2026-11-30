@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../../models/similar_product.dart';
-import '../../screens/product_page.dart';
+import '../../../domain/entities/product.dart';
+import '../../pages/product_page.dart';
 import 'similar_product_card.dart';
 
 class SimilarProducts extends StatefulWidget {
-  final List<SimilarProduct> products;
+  final List<Product> products;
 
   const SimilarProducts({super.key, required this.products});
 
@@ -83,14 +83,7 @@ class _SimilarProductsState extends State<SimilarProducts> {
 
                         return SimilarProductCard(
                           product: product,
-                          onTap: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (_) =>
-                                    ProductPage(productId: product.id),
-                              ),
-                            );
-                          },
+                          onTap: () => ProductPage.open(context, product.id),
                         );
                       },
                     ),

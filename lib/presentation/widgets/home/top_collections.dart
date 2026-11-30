@@ -1,25 +1,14 @@
 import 'package:flutter/material.dart';
 
-import '../models/top_collection.dart';
-import '../services/home_page_service.dart';
+import '../../../domain/entities/home_feed.dart';
+import '../common/app_network_image.dart';
+import '../common/section_header.dart';
 
-class TopCollections extends StatefulWidget {
-  const TopCollections({super.key});
+/// "Top Collection" section: stacked collection cards.
+class TopCollections extends StatelessWidget {
+  final List<TopCollection> collections;
 
-  @override
-  State<TopCollections> createState() => _TopCollectionsState();
-}
-
-class _TopCollectionsState extends State<TopCollections> {
-  final HomePageService _service = HomePageService();
-
-  late Future<List<TopCollection>> _collectionsFuture;
-
-  @override
-  void initState() {
-    super.initState();
-    _collectionsFuture = _service.fetchTopCollections();
-  }
+  const TopCollections({super.key, required this.collections});
 
   @override
   Widget build(BuildContext context) {
@@ -28,65 +17,29 @@ class _TopCollectionsState extends State<TopCollections> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Section heading.
-          Row(
-            children: [
-              const Expanded(
-                child: Text(
-                  'Top Collection',
-                  style: TextStyle(
-                    fontSize: 23,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.black,
-                  ),
-                ),
-              ),
-              TextButton(
-                onPressed: () {
-                  // Add collection listing navigation later.
-                },
-                style: TextButton.styleFrom(foregroundColor: Colors.grey),
-                child: const Text('Show all', style: TextStyle(fontSize: 13)),
-              ),
-            ],
+          const SectionHeader(
+            title: 'Top Collection',
+            titleSize: 23,
+            actionSize: 13,
           ),
 
           const SizedBox(height: 18),
 
-          FutureBuilder<List<TopCollection>>(
-            future: _collectionsFuture,
-            builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.waiting) {
-                return const SizedBox(
-                  height: 200,
-                  child: Center(child: CircularProgressIndicator()),
-                );
-              }
-
-              if (snapshot.hasError) {
-                return const Text('Could not load collections.');
-              }
-
-              final collections = snapshot.data ?? [];
-
-              if (collections.isEmpty) {
-                return const Text('No collections available.');
-              }
-
-              return Column(
-                children: [
-                  for (int index = 0; index < collections.length; index++) ...[
-                    _TopCollectionCard(
-                      collection: collections[index],
-                      index: index,
-                    ),
-                    if (index < collections.length - 1)
-                      const SizedBox(height: 16),
-                  ],
+          if (collections.isEmpty)
+            const Text('No collections available.')
+          else
+            Column(
+              children: [
+                for (int index = 0; index < collections.length; index++) ...[
+                  _TopCollectionCard(
+                    collection: collections[index],
+                    index: index,
+                  ),
+                  if (index < collections.length - 1)
+                    const SizedBox(height: 16),
                 ],
-              );
-            },
-          ),
+              ],
+            ),
         ],
       ),
     );
@@ -122,19 +75,11 @@ class _TopCollectionCard extends StatelessWidget {
                 top: 0,
                 bottom: 0,
                 width: isFirst ? 125 : 135,
-                child: Image.network(
+                child: AppNetworkImage(
                   collection.imageUrl,
-                  fit: BoxFit.cover,
                   alignment: Alignment.topCenter,
-                  errorBuilder: (context, error, stackTrace) {
-                    return const ColoredBox(
-                      color: Color(0xFFE9E9ED),
-                      child: Icon(
-                        Icons.image_not_supported_outlined,
-                        color: Colors.grey,
-                      ),
-                    );
-                  },
+                  placeholderColor: const Color(0xFFE9E9ED),
+                  iconSize: 24,
                 ),
               ),
 

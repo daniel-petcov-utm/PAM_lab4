@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../../models/similar_product.dart';
+import '../../../domain/entities/product.dart';
+import '../common/app_network_image.dart';
+import '../common/price_text.dart';
 
 class SimilarProductCard extends StatelessWidget {
-  final SimilarProduct product;
+  final Product product;
   final VoidCallback onTap;
 
   const SimilarProductCard({
@@ -11,17 +13,6 @@ class SimilarProductCard extends StatelessWidget {
     required this.product,
     required this.onTap,
   });
-
-  String get _formattedPrice {
-    final symbol = switch (product.currency.toUpperCase()) {
-      'USD' => r'$',
-      'EUR' => '€',
-      'GBP' => '£',
-      _ => '${product.currency} ',
-    };
-
-    return '$symbol${product.price.toStringAsFixed(2)}';
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -38,21 +29,7 @@ class SimilarProductCard extends StatelessWidget {
               child: SizedBox(
                 width: 122,
                 height: 167,
-                child: Image.network(
-                  product.imageUrl,
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) {
-                    return const ColoredBox(
-                      color: Color(0xFFF0F0F0),
-                      child: Center(
-                        child: Icon(
-                          Icons.image_not_supported_outlined,
-                          color: Colors.grey,
-                        ),
-                      ),
-                    );
-                  },
-                ),
+                child: AppNetworkImage(product.imageUrl, iconSize: 24),
               ),
             ),
             const SizedBox(height: 10),
@@ -67,9 +44,9 @@ class SimilarProductCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 5),
-            Text(
-              _formattedPrice,
-              maxLines: 1,
+            PriceText(
+              price: product.price,
+              currency: product.currency,
               style: const TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w600,

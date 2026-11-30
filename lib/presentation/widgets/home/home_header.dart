@@ -1,25 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../models/store_title.dart';
-import '../services/home_page_service.dart';
+/// Top bar: menu button, store name (from the API) and notifications.
+class HomeHeader extends StatelessWidget {
+  final String storeName;
 
-class HomeHeader extends StatefulWidget {
-  const HomeHeader({super.key});
-
-  @override
-  State<HomeHeader> createState() => _HomeHeaderState();
-}
-
-class _HomeHeaderState extends State<HomeHeader> {
-  final HomePageService _service = HomePageService();
-
-  late Future<StoreTitle> _storeTitleFuture;
-
-  @override
-  void initState() {
-    super.initState();
-    _storeTitleFuture = _service.fetchStoreTitle();
-  }
+  const HomeHeader({super.key, required this.storeName});
 
   @override
   Widget build(BuildContext context) {
@@ -31,33 +16,16 @@ class _HomeHeaderState extends State<HomeHeader> {
           alignment: Alignment.center,
           children: [
             // Centered store name.
-            FutureBuilder<StoreTitle>(
-              future: _storeTitleFuture,
-              builder: (context, snapshot) {
-                String title;
-
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  title = 'Loading';
-                } else if (snapshot.hasError) {
-                  title = 'Could not load name';
-                } else if (snapshot.hasData) {
-                  title = snapshot.data!.title;
-                } else {
-                  title = '';
-                }
-
-                return Center(
-                  child: Text(
-                    title,
-                    style: const TextStyle(
-                      fontSize: 21,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.black,
-                      letterSpacing: -0.5,
-                    ),
-                  ),
-                );
-              },
+            Center(
+              child: Text(
+                storeName,
+                style: const TextStyle(
+                  fontSize: 21,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.black,
+                  letterSpacing: -0.5,
+                ),
+              ),
             ),
 
             // Header actions.

@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../cubits/favorites_cubit.dart';
-import '../../models/product_details.dart';
+import '../../../domain/entities/product_details.dart';
+import '../common/app_network_image.dart';
 import 'circle_action_button.dart';
 
 class ProductImageGallery extends StatefulWidget {
@@ -58,21 +59,10 @@ class _ProductImageGalleryState extends State<ProductImageGallery> {
               setState(() => _activeImageIndex = index);
             },
             itemBuilder: (context, index) {
-              return Image.network(
+              return AppNetworkImage(
                 _images[index],
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) {
-                  return const ColoredBox(
-                    color: Color(0xFFF5F0ED),
-                    child: Center(
-                      child: Icon(
-                        Icons.image_not_supported_outlined,
-                        size: 40,
-                        color: Colors.grey,
-                      ),
-                    ),
-                  );
-                },
+                placeholderColor: const Color(0xFFF5F0ED),
+                iconSize: 40,
               );
             },
           ),

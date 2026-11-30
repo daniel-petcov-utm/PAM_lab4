@@ -1,55 +1,16 @@
 import 'package:flutter/material.dart';
 
-import '../models/new_collection.dart';
-import '../services/home_page_service.dart';
+import '../../../domain/entities/home_feed.dart';
+import '../common/app_network_image.dart';
 
-class NewCollectionBanner extends StatefulWidget {
-  const NewCollectionBanner({super.key});
+/// "NEW COLLECTION" banner with text on the left and image on the right.
+class NewCollectionBanner extends StatelessWidget {
+  final NewCollection collection;
 
-  @override
-  State<NewCollectionBanner> createState() => _NewCollectionBannerState();
-}
-
-class _NewCollectionBannerState extends State<NewCollectionBanner> {
-  final HomePageService _service = HomePageService();
-
-  late Future<NewCollection> _collectionFuture;
-
-  @override
-  void initState() {
-    super.initState();
-    _collectionFuture = _service.fetchNewCollection();
-  }
+  const NewCollectionBanner({super.key, required this.collection});
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<NewCollection>(
-      future: _collectionFuture,
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const SizedBox(
-            height: 205,
-            child: Center(child: CircularProgressIndicator()),
-          );
-        }
-
-        if (snapshot.hasError) {
-          return const SizedBox(
-            height: 205,
-            child: Center(child: Text('Could not load the collection.')),
-          );
-        }
-
-        if (!snapshot.hasData) {
-          return const SizedBox.shrink();
-        }
-
-        return _buildBanner(snapshot.data!);
-      },
-    );
-  }
-
-  Widget _buildBanner(NewCollection collection) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(2),
       child: Container(
@@ -114,22 +75,9 @@ class _NewCollectionBannerState extends State<NewCollectionBanner> {
             Expanded(
               flex: 9,
               child: SizedBox.expand(
-                child: Image.network(
+                child: AppNetworkImage(
                   collection.imageUrl,
-                  fit: BoxFit.cover,
-                  alignment: Alignment.center,
-                  errorBuilder: (context, error, stackTrace) {
-                    return const ColoredBox(
-                      color: Color(0xFFE9E9ED),
-                      child: Center(
-                        child: Icon(
-                          Icons.image_not_supported_outlined,
-                          color: Colors.grey,
-                          size: 32,
-                        ),
-                      ),
-                    );
-                  },
+                  placeholderColor: const Color(0xFFE9E9ED),
                 ),
               ),
             ),

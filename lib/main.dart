@@ -1,102 +1,74 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:http/http.dart' as http;
 
-import 'cubits/favorites_cubit.dart';
-import 'cubits/home_cubit.dart';
-import 'services/home_page_service.dart';
-
-import 'widgets/hero_banner_slider.dart';
-import 'widgets/featured_products.dart';
-import 'widgets/new_collection_banner.dart';
-import 'widgets/recommended_products.dart';
-import 'widgets/top_collections.dart';
-import 'widgets/category_promos.dart';
-import 'widgets/category_selector.dart';
-import 'widgets/home_header.dart';
+import 'core/constants/api_constants.dart';
+import 'core/network/api_client.dart';
+import 'data/datasources/feed_remote_data_source.dart';
+import 'data/repositories/feed_repository_impl.dart';
+import 'domain/repositories/feed_repository.dart';
+import 'domain/usecases/get_home_feed.dart';
+import 'domain/usecases/get_product_details.dart';
+import 'presentation/cubits/favorites_cubit.dart';
+import 'presentation/cubits/home_cubit.dart';
+import 'presentation/pages/home_page.dart';
 
 void main() {
-  runApp(const MyApp());
+  // Composition root: build every layer once, from the bottom up.
+  //   ApiClient (HTTP) → RemoteDataSource → Repository → Use cases → Cubits
+  final apiClient = ApiClient(
+    client: http.Client(),
+    baseUrl: ApiConstants.baseUrl,
+    timeout: ApiConstants.requestTimeout,
+  );
+  final FeedRepository repository = FeedRepositoryImpl(
+    FeedRemoteDataSourceImpl(apiClient),
+  );
+
+  runApp(
+    MyApp(
+      getHomeFeed: GetHomeFeed(repository),
+      getProductDetails: GetProductDetails(repository),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  final GetHomeFeed getHomeFeed;
+  final GetProductDetails getProductDetails;
+
+  const MyApp({
+    super.key,
+    required this.getHomeFeed,
+    required this.getProductDetails,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return MultiBlocProvider(
+    return MultiRepositoryProvider(
+      // Use cases are available to every screen via context.read<...>().
       providers: [
-        BlocProvider(create: (_) => FavoritesCubit()),
-        BlocProvider(create: (_) => HomeCubit(HomePageService())..load()),
+        RepositoryProvider.value(value: getHomeFeed),
+        RepositoryProvider.value(value: getProductDetails),
       ],
-      child: MaterialApp(
-        debugShowCheckedModeBanner: false,
-        title: 'GemStore',
-        theme: ThemeData(
-          useMaterial3: true,
-          scaffoldBackgroundColor: Colors.white,
-          colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF34343B)),
-        ),
-        home: const HomePage(),
-      ),
-    );
-  }
-}
-
-class HomePage extends StatelessWidget {
-  const HomePage({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return BlocBuilder<HomeCubit, HomeState>(
-      builder: (context, state) {
-        if (state is HomeLoading) {
-          return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
-          );
-        }
-        if (state is HomeError) {
-          return Scaffold(
-            body: Center(
-              child: FilledButton(
-                onPressed: () => context.read<HomeCubit>().load(),
-                child: const Text('Retry loading homepage'),
-              ),
-            ),
-          );
-        }
-        if (state is HomeEmpty) {
-          return const Scaffold(
-            body: Center(child: Text('No products available.')),
-          );
-        }
-        return Scaffold(
-          body: SafeArea(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: const [
-                  HomeHeader(),
-                  SizedBox(height: 16),
-                  CategorySelector(),
-                  SizedBox(height: 8),
-                  HeroBannerSlider(),
-                  SizedBox(height: 32),
-                  FeaturedProducts(),
-                  SizedBox(height: 28),
-                  NewCollectionBanner(),
-                  SizedBox(height: 28),
-                  RecommendedProducts(),
-                  SizedBox(height: 28),
-                  TopCollections(),
-                  SizedBox(height: 16),
-                  CategoryPromos(),
-                ],
-              ),
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider(create: (_) => FavoritesCubit()),
+          BlocProvider(create: (_) => HomeCubit(getHomeFeed)..load()),
+        ],
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          title: 'GemStore',
+          theme: ThemeData(
+            useMaterial3: true,
+            scaffoldBackgroundColor: Colors.white,
+            colorScheme: ColorScheme.fromSeed(
+              seedColor: const Color(0xFF34343B),
             ),
           ),
-        );
-      },
+          home: const HomePage(),
+        ),
+      ),
     );
   }
 }

@@ -1,55 +1,16 @@
 import 'package:flutter/material.dart';
 
-import '../models/hero_banner.dart';
-import '../services/home_page_service.dart';
+import '../../../domain/entities/home_feed.dart';
+import '../common/app_network_image.dart';
 
-class HeroBannerSlider extends StatefulWidget {
-  const HeroBannerSlider({super.key});
+/// Large banner at the top of the home screen.
+class HeroBannerSlider extends StatelessWidget {
+  final HeroBanner banner;
 
-  @override
-  State<HeroBannerSlider> createState() => _HeroBannerSliderState();
-}
-
-class _HeroBannerSliderState extends State<HeroBannerSlider> {
-  final HomePageService _service = HomePageService();
-
-  late Future<HeroBanner> _bannerFuture;
-
-  @override
-  void initState() {
-    super.initState();
-    _bannerFuture = _service.fetchHeroBanner();
-  }
+  const HeroBannerSlider({super.key, required this.banner});
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<HeroBanner>(
-      future: _bannerFuture,
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const SizedBox(
-            height: 220,
-            child: Center(child: CircularProgressIndicator()),
-          );
-        }
-
-        if (snapshot.hasError) {
-          return const SizedBox(
-            height: 220,
-            child: Center(child: Text('Could not load the banner.')),
-          );
-        }
-
-        if (!snapshot.hasData) {
-          return const SizedBox.shrink();
-        }
-
-        return _buildBanner(snapshot.data!);
-      },
-    );
-  }
-
-  Widget _buildBanner(HeroBanner banner) {
     final slideCount = banner.slides > 0 ? banner.slides : 1;
     final activeIndex = banner.activeSlide.clamp(0, slideCount - 1);
 
@@ -63,19 +24,11 @@ class _HeroBannerSliderState extends State<HeroBannerSlider> {
             fit: StackFit.expand,
             children: [
               // Banner image.
-              Image.network(
+              AppNetworkImage(
                 banner.imageUrl,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) {
-                  return Container(
-                    color: const Color(0xFFE7D6C5),
-                    alignment: Alignment.center,
-                    child: const Icon(
-                      Icons.image_not_supported_outlined,
-                      size: 40,
-                    ),
-                  );
-                },
+                placeholderColor: const Color(0xFFE7D6C5),
+                iconSize: 40,
+                iconColor: const Color(0xFF222222),
               ),
 
               // Subtle overlay improves white text readability.

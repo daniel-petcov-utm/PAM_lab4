@@ -1,68 +1,38 @@
 import 'package:flutter/material.dart';
 
-import '../models/category_promo.dart';
-import '../services/home_page_service.dart';
+import '../../../domain/entities/home_feed.dart';
+import '../common/app_network_image.dart';
 
-class CategoryPromos extends StatefulWidget {
-  const CategoryPromos({super.key});
+/// Two small promo cards (T-Shirts, Dresses...) at the bottom of home.
+class CategoryPromos extends StatelessWidget {
+  final List<CategoryPromo> promos;
 
-  @override
-  State<CategoryPromos> createState() => _CategoryPromosState();
-}
-
-class _CategoryPromosState extends State<CategoryPromos> {
-  final HomePageService _service = HomePageService();
-
-  late Future<List<CategoryPromo>> _promosFuture;
-
-  @override
-  void initState() {
-    super.initState();
-    _promosFuture = _service.fetchCategoryPromos();
-  }
+  const CategoryPromos({super.key, required this.promos});
 
   @override
   Widget build(BuildContext context) {
+    if (promos.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: FutureBuilder<List<CategoryPromo>>(
-        future: _promosFuture,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const SizedBox(
-              height: 168,
-              child: Center(child: CircularProgressIndicator()),
-            );
-          }
-
-          if (snapshot.hasError) {
-            return const Text('Could not load category promotions.');
-          }
-
-          final promos = snapshot.data ?? [];
-
-          if (promos.isEmpty) {
-            return const SizedBox.shrink();
-          }
-
-          return SizedBox(
-            height: 168,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (int index = 0; index < promos.length; index++) ...[
-                  if (index > 0) const SizedBox(width: 10),
-                  Expanded(
-                    child: _CategoryPromoCard(
-                      promo: promos[index],
-                      imageOnLeft: index.isEven,
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          );
-        },
+      child: SizedBox(
+        height: 168,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (int index = 0; index < promos.length; index++) ...[
+              if (index > 0) const SizedBox(width: 10),
+              Expanded(
+                child: _CategoryPromoCard(
+                  promo: promos[index],
+                  imageOnLeft: index.isEven,
+                ),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }
@@ -91,18 +61,10 @@ class _CategoryPromoCard extends StatelessWidget {
               final image = SizedBox(
                 width: imageWidth,
                 height: constraints.maxHeight,
-                child: Image.network(
+                child: AppNetworkImage(
                   promo.imageUrl,
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) {
-                    return const ColoredBox(
-                      color: Color(0xFFE9E9ED),
-                      child: Icon(
-                        Icons.image_not_supported_outlined,
-                        color: Colors.grey,
-                      ),
-                    );
-                  },
+                  placeholderColor: const Color(0xFFE9E9ED),
+                  iconSize: 24,
                 ),
               );
 

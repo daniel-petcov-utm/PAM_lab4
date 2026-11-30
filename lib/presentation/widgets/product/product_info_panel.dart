@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../models/product_details.dart';
+import '../../../core/utils/price_formatter.dart';
+import '../../../domain/entities/product_details.dart';
 import 'product_color_selector.dart';
 import 'product_rating.dart';
 import 'product_size_selector.dart';
@@ -25,18 +26,8 @@ class _ProductInfoPanelState extends State<ProductInfoPanel> {
     _selectedSize = widget.product.selectedSize;
   }
 
-  String get _formattedPrice {
-    final product = widget.product;
-
-    final symbol = switch (product.currency.toUpperCase()) {
-      'USD' => r'$',
-      'EUR' => '€',
-      'GBP' => '£',
-      _ => '${product.currency} ',
-    };
-
-    return '$symbol${product.price.toStringAsFixed(2)}';
-  }
+  String get _formattedPrice =>
+      formatPrice(widget.product.price, widget.product.currency);
 
   @override
   Widget build(BuildContext context) {
